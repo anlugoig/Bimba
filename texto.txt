@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Gestión de Rutas">
+    <meta name="theme-color" content="#1E3A8A">
+    <title>Gestión de Rutas</title>
+
+    <style>
+        /* ============================================================================
+           VARIABLES DE DISEÑO Y PALETA AZUL MARINO / COBALTO
+           ============================================================================ */
+        :root {
+            --blue-dark: #172554;
+            --blue-main: #1E3A8A;
+            --blue-mid: #1D4ED8;
+            --blue-btn: #2563EB;
+            --blue-soft: #EFF6FF;
+            --blue-border: #DBEAFE;
+            --bg-app: #F4F6F9;
+            --text-main: #1E293B;
+            --text-sub: #64748B;
+            --text-muted: #94A3B8;
+            --border-card: #E2E8F0;
+            --danger-bg: #FEF2F2;
+            --danger-text: #DC2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.4;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overscroll-behavior-y: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Contenedor principal adaptable a móvil y escritorio */
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background-color: var(--bg-app);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+        }
+
+        /* ============================================================================
+           CABECERA SUPERIOR AZUL MARINO -> COBALTO
+           ============================================================================ */
+        .hero-header {
+            background: linear-gradient(145deg, #1E3A8A 0%, #1D4ED8 55%, #2563EB 100%);
+            color: #FFFFFF;
+            padding: calc(1rem + env(safe-area-inset-top)) 1rem 1.25rem 1rem;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 8px 20px rgba(30, 58, 138, 0.18);
+        }
+
+        /* Barra superior integrada: Título izquierda + Selector año derecha */
+        .top-brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .brand-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .brand-icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title-text {
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #FFFFFF;
+        }
+
+        /* Píldora compacta de selector de año */
+        .year-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(15, 23, 42, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 999px;
+            padding: 0.22rem 0.3rem;
+        }
+
+        .year-pill-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+
+        .year-pill-btn:hover {
+            background: rgba(255, 255, 255, 0.26);
+        }
+
+        .year-pill-value {
+            font-size: 0.96rem;
+            font-weight: 800;
+            padding: 0 0.35rem;
+            min-width: 48px;
+            text-align: center;
+            letter-spacing: 0.01em;
+        }
+
+        /* Tarjeta panorámica a ancho completo para Conductor y Vehículo */
+        .fleet-card {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 18px;
+            padding: 0.2rem 0.9rem;
+            text-align: left;
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.15s;
+        }
+
+        .fleet-card:hover {
+            background: rgba(255, 255, 255, 0.19);
+        }
+
+        .fleet-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            padding: 0.68rem 0;
+        }
+
+        .fleet-row + .fleet-row {
+            border-top: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .fleet-row-left {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .fleet-row-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #DBEAFE;
+        }
+
+        .fleet-row-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .fleet-row-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #BFDBFE;
+            display: block;
+        }
+
+        .fleet-row-value {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        /* Placa de matrícula estilo europeo */
+        .eu-plate {
+            display: inline-flex;
+            align-items: stretch;
+            background: #FFFFFF;
+            color: #0F172A;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1.5px solid #CBD5E1;
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.18);
+            flex-shrink: 0;
+            height: 26px;
+        }
+
+        .eu-plate-band {
+            background: #1D4ED8;
+            color: #FFFFFF;
+            font-size: 0.56rem;
+            font-weight: 800;
+            width: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+
+        .eu-plate-text {
+            padding: 0 0.48rem;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .eu-plate.empty {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #FFFFFF;
+            box-shadow: none;
+        }
+
+        .eu-plate.empty .eu-plate-band {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .edit-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #DBEAFE;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 0.28rem 0.55rem;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        /* ============================================================================
+           SECCIONES Y LISTADO DE MESES
+           ============================================================================ */
+        .content-section {
+            padding: 1.15rem 1rem 0.5rem 1rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .section-subtitle {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-left: 0.3rem;
+        }
+
+        .month-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .month-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            text-align: left;
+            width: 100%;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .month-card:hover {
+            border-color: #BFDBFE;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
+        }
+
+        .month-card-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .month-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            background-color: var(--blue-soft);
+            color: var(--blue-mid);
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .month-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .month-range {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .month-metrics {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.25rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .metric-km {
+            color: var(--text-sub);
+        }
+
+        .metric-dot {
+            color: #CBD5E1;
+        }
+
+        .metric-euro {
+            color: var(--blue-mid);
+            font-weight: 700;
+        }
+
+        /* ============================================================================
+           VISTA DE DETALLE MENSUAL
+           ============================================================================ */
+        .detail-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .pill-header-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #FFFFFF;
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .detail-month-title {
+            text-align: center;
+        }
+
+        .detail-month-title h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .detail-month-title p {
+            font-size: 0.76rem;
+            color: #DBEAFE;
+        }
+
+        .detail-kpi-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .kpi-box {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            padding: 0.7rem 0.85rem;
+        }
+
+        .kpi-label {
+            font-size: 0.72rem;
+            color: #DBEAFE;
+            font-weight: 600;
+        }
+
+        .kpi-val {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-top: 0.15rem;
+        }
+
+        .kpi-sub {
+            font-size: 0.7rem;
+            color: #BFDBFE;
+            margin-top: 0.15rem;
+        }
+
+        /* 4 tarjetas independientes: Repartos, Recogidas, Domingos, ADR */
+        .detail-kpi-four {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.45rem;
+        }
+
+        .mini-kpi {
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            padding: 0.5rem 0.3rem;
+            text-align: center;
+        }
+
+        .mini-kpi-label {
+            font-size: 0.66rem;
+            font-weight: 600;
+            color: #DBEAFE;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mini-kpi-val {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-top: 0.15rem;
+            display: block;
+        }
+
+        /* Botones */
+        .btn-primary {
+            background-color: var(--blue-btn);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 0.55rem 0.95rem;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22);
+        }
+
+        .btn-secondary {
+            background-color: #FFFFFF;
+            color: var(--blue-main);
+            border: 1px solid var(--border-card);
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 0.55rem 0.9rem;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+
+        .btn-full {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 14px;
+            font-size: 0.95rem;
+        }
+
+        /* Tarjetas de semanas */
+        .week-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            padding: 0.95rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .week-card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 0.65rem;
+        }
+
+        .week-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .week-tariff-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            color: var(--blue-mid);
+            background: var(--blue-soft);
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-weight: 600;
+            margin-top: 0.2rem;
+        }
+
+        .week-total-euro {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--blue-mid);
+            text-align: right;
+        }
+
+        .week-total-km {
+            font-size: 0.76rem;
+            color: var(--text-sub);
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.45rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .week-stat-pill {
+            background: #F8FAFC;
+            border: 1px solid #F1F5F9;
+            border-radius: 10px;
+            padding: 0.42rem 0.55rem;
+        }
+
+        .week-stat-label {
+            font-size: 0.68rem;
+            color: var(--text-sub);
+            display: block;
+        }
+
+        .week-stat-val {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .week-notes {
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            background: #F8FAFC;
+            padding: 0.45rem 0.65rem;
+            border-radius: 10px;
+            margin-bottom: 0.65rem;
+        }
+
+        .week-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #F1F5F9;
+            padding-top: 0.6rem;
+        }
+
+        .odo-badge {
+            font-size: 0.74rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .icon-action-group {
+            display: flex;
+            gap: 0.45rem;
+        }
+
+        .icon-circle-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #F1F5F9;
+            color: var(--text-main);
+        }
+
+        .icon-circle-btn.danger {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+        }
+
+        /* Tarjetas blancas en Totales y Ajustes */
+        .white-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-card);
+            border-radius: 18px;
+            padding: 1rem;
+            margin-bottom: 0.85rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .info-banner {
+            background: var(--blue-soft);
+            border: 1px solid var(--blue-border);
+            color: var(--blue-main);
+            border-radius: 14px;
+            padding: 0.8rem 0.95rem;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            margin-bottom: 0.9rem;
+        }
+
+        /* Gráfico de barras mensual */
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 135px;
+            gap: 4px;
+            padding-top: 1rem;
+            border-bottom: 1px solid #E2E8F0;
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            max-width: 18px;
+            background: linear-gradient(180deg, #2563EB 0%, #1E3A8A 100%);
+            border-radius: 6px 6px 2px 2px;
+            min-height: 4px;
+            transition: height 0.3s ease;
+        }
+
+        .chart-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-top: 0.35rem;
+        }
+
+        /* Barra inferior fija */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid #E2E8F0;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            padding: 0.45rem 0 calc(0.45rem + env(safe-area-inset-bottom)) 0;
+            z-index: 40;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.2rem;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.25rem 0;
+        }
+
+        .nav-item.active {
+            color: var(--blue-btn);
+            font-weight: 700;
+        }
+
+        /* Modales Bottom Sheet */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 60;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            animation: fadeIn 0.18s ease-out;
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 92vh;
+            background: #FFFFFF;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 0.75rem 1.15rem calc(1.25rem + env(safe-area-inset-bottom)) 1.15rem;
+            overflow-y: auto;
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 4px;
+            background: #CBD5E1;
+            border-radius: 999px;
+            margin: 0 auto 0.85rem auto;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 0.85rem;
+            border-bottom: 1px solid #F1F5F9;
+            margin-bottom: 1rem;
+        }
+
+        .sheet-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .form-group {
+            margin-bottom: 0.85rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 0.35rem;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 1px solid #CBD5E1;
+            border-radius: 12px;
+            padding: 0.68rem 0.85rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background: #FFFFFF;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-input:focus {
+            border-color: var(--blue-btn);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .form-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 0.85rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .form-box-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.65rem;
+        }
+
+        /* Toast notification */
+        .toast-wrap {
+            position: fixed;
+            top: calc(1rem + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            width: 90%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            pointer-events: none;
+        }
+
+        .toast-msg {
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 0.75rem 1rem;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+            animation: fadeIn 0.2s ease;
+        }
+
+        .toast-msg.error {
+            background: #DC2626;
+        }
+
+        .empty-state {
+            background: #FFFFFF;
+            border: 1px dashed #CBD5E1;
+            border-radius: 18px;
+            padding: 2rem 1.25rem;
+            text-align: center;
+            color: var(--text-sub);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media print {
+            .bottom-nav, .no-print { display: none !important; }
+            body { background: #FFFFFF; }
+            .app-shell { max-width: 100%; padding-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="app-shell"></div>
+    <div id="modal-root"></div>
+    <div id="toast-container" class="toast-wrap"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /**
+             * ============================================================================
+             * ESTADO Y PERSISTENCIA EN LOCALSTORAGE (CLAVE rutapro_transporte_v1)
+             * ============================================================================
+             */
+            const STORAGE_KEY = 'rutapro_transporte_v1';
+
+            const DEFAULT_STATE = {
+                selectedYear: 2026,
+                activeTab: 'inicio', // 'inicio' | 'totales' | 'ajustes'
+                selectedMonthIndex: null, // null = lista anual, 0..11 = detalle mes
+                driver: {
+                    name: ''
+                },
+                vehicle: {
+                    name: 'Mercedes-Benz Actros',
+                    plate: ''
+                },
+                tariffs: [
+                    {
+                        id: 'tarifa-sept-2026',
+                        name: 'Tarifa desde Septiembre 2026',
+                        startDate: '2026-08-26',
+                        endDate: '',
+                        kmNational: 0.09,
+                        kmInternational: 0.14,
+                        unloadHand: 10,
+                        unloadNormal: 10,
+                        sundayExtra: 50,
+                        adrExtra: 20
+                    }
+                ],
+                records: []
+            };
+
+            let state = loadState();
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        saveState(DEFAULT_STATE);
+                        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                    }
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...DEFAULT_STATE,
+                        ...parsed,
+                        selectedMonthIndex: null,
+                        driver: {
+                            ...DEFAULT_STATE.driver,
+                            ...(parsed.driver || {})
+                        },
+                        vehicle: {
+                            ...DEFAULT_STATE.vehicle,
+                            ...(parsed.vehicle || {})
+                        },
+                        tariffs: Array.isArray(parsed.tariffs) && parsed.tariffs.length > 0
+                            ? parsed.tariffs
+                            : JSON.parse(JSON.stringify(DEFAULT_STATE.tariffs)),
+                        records: Array.isArray(parsed.records) ? parsed.records : []
+                    };
+                } catch (e) {
+                    console.error('Error cargando estado:', e);
+                    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+                }
+            }
+
+            function saveState(nextState) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState || state));
+                } catch (e) {
+                    console.error('Error guardando estado:', e);
+                    showToast('No se pudo guardar en memoria local', 'error');
+                }
+            }
+
+            /**
+             * ============================================================================
+             * CONSTANTES Y UTILIDADES DE FORMATO
+             * ============================================================================
+             */
+            const MONTH_NAMES = [
+                'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+            ];
+
+            const SHORT_MONTHS = [
+                'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+                'jul', 'ago', 'sep', 'oct', 'nov', 'dic'
+            ];
+
+            const FULL_MONTHS_LOWER = [
+                'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+                'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+            ];
+
+            function escapeHtml(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatEuro(amount) {
+                const num = Number(amount) || 0;
+                return num.toLocaleString('es-ES', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + ' €';
+            }
+
+            function formatKm(km) {
+                const num = Math.round(Number(km) || 0);
+                return num.toLocaleString('es-ES') + ' km';
+            }
+
+            function formatRateKm(val) {
+                const num = Number(val) || 0;
+                return num.toFixed(2).replace('.', ',') + ' €/km';
+            }
+
+            function formatRateInt(val) {
+                const num = Number(val) || 0;
+                return Number.isInteger(num) ? `${num} €` : `${num.toFixed(2).replace('.', ',')} €`;
+            }
+
+            function formatShortDateWithYear(isoStr) {
+                if (!isoStr) return '';
+                const parts = isoStr.split('-').map(Number);
+                if (parts.length < 3) return isoStr;
+                const [y, m, d] = parts;
+                return `${d} ${SHORT_MONTHS[m - 1]} ${y}`;
+            }
+
+            function formatLongDate(isoStr) {
+                if (!isoStr) return 'Vigente';
+                const parts = isoStr.split('-').map(Number);
+                if (parts.length < 3) return isoStr;
+                const [y, m, d] = parts;
+                return `${d} de ${FULL_MONTHS_LOWER[m - 1]} de ${y}`;
+            }
+
+            function getBillingCyclesForYear(year) {
+                const cycles = [];
+                for (let m = 0; m < 12; m++) {
+                    const startYear = m === 0 ? year - 1 : year;
+                    const startMonth = m === 0 ? 11 : m - 1;
+                    const startDay = 26;
+
+                    const endYear = year;
+                    const endMonth = m;
+                    const endDay = (m === 3) ? 24 : 25;
+
+                    const startIso = `${startYear}-${String(startMonth + 1).padStart(2, '0')}-${String(startDay).padStart(2, '0')}`;
+                    const endIso = `${endYear}-${String(endMonth + 1).padStart(2, '0')}-${String(endDay).padStart(2, '0')}`;
+
+                    cycles.push({
+                        monthIndex: m,
+                        numberStr: String(m + 1).padStart(2, '0'),
+                        name: MONTH_NAMES[m],
+                        startIso,
+                        endIso,
+                        rangeLabel: `${startDay} ${SHORT_MONTHS[startMonth]} → ${endDay} ${SHORT_MONTHS[endMonth]}`
+                    });
+                }
+                return cycles;
+            }
+
+            /**
+             * ============================================================================
+             * MOTOR DE CÁLCULO DE TARIFAS Y LIQUIDACIÓN
+             * ============================================================================
+             */
+            function getApplicableTariff(dateIso) {
+                if (!state.tariffs || state.tariffs.length === 0) {
+                    return DEFAULT_STATE.tariffs[0];
+                }
+                const sorted = [...state.tariffs].sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+                for (const t of sorted) {
+                    const afterStart = !t.startDate || dateIso >= t.startDate;
+                    const beforeEnd = !t.endDate || dateIso <= t.endDate;
+                    if (afterStart && beforeEnd) {
+                        return t;
+                    }
+                }
+                return sorted[sorted.length - 1];
+            }
+
+            function calculateRecordBreakdown(record) {
+                const cycles = getBillingCyclesForYear(record.year || state.selectedYear);
+                const cycle = cycles[record.monthIndex ?? 0];
+                const referenceDate = record.startDate || (cycle ? cycle.endIso : `${record.year}-${String((record.monthIndex ?? 0) + 1).padStart(2, '0')}-15`);
+                const tariff = getApplicableTariff(referenceDate);
+
+                const kmNac = Number(record.kmNational) || 0;
+                const kmInt = Number(record.kmInternational) || 0;
+                const totalKm = kmNac + kmInt;
+
+                const uHand = Number(record.unloadHand) || 0;
+                const uNorm = Number(record.unloadNormal) || 0;
+                const sundays = Number(record.sundays) || 0;
+                const adr = Number(record.adrDays) || 0;
+
+                const amountKmNac = kmNac * (Number(tariff.kmNational) || 0);
+                const amountKmInt = kmInt * (Number(tariff.kmInternational) || 0);
+                const amountUnloadHand = uHand * (Number(tariff.unloadHand) || 0);
+                const amountUnloadNormal = uNorm * (Number(tariff.unloadNormal) || 0);
+                const amountSundays = sundays * (Number(tariff.sundayExtra) || 0);
+                const amountAdr = adr * (Number(tariff.adrExtra) || 0);
+
+                const totalAmount = amountKmNac + amountKmInt + amountUnloadHand + amountUnloadNormal + amountSundays + amountAdr;
+
+                return {
+                    tariff,
+                    kmNac,
+                    kmInt,
+                    totalKm,
+                    uHand,
+                    uNorm,
+                    sundays,
+                    adr,
+                    amountKmNac,
+                    amountKmInt,
+                    amountUnloadHand,
+                    amountUnloadNormal,
+                    amountSundays,
+                    amountAdr,
+                    totalAmount
+                };
+            }
+
+            function getMonthSummary(year, monthIndex) {
+                const monthRecords = state.records.filter(r => r.year === year && r.monthIndex === monthIndex);
+                let totalEuro = 0;
+                let totalKm = 0;
+                let kmNac = 0;
+                let kmInt = 0;
+                let uHand = 0;
+                let uNorm = 0;
+                let sundays = 0;
+                let adr = 0;
+
+                monthRecords.forEach(r => {
+                    const b = calculateRecordBreakdown(r);
+                    totalEuro += b.totalAmount;
+                    totalKm += b.totalKm;
+                    kmNac += b.kmNac;
+                    kmInt += b.kmInt;
+                    uHand += b.uHand;
+                    uNorm += b.uNorm;
+                    sundays += b.sundays;
+                    adr += b.adr;
+                });
+
+                return {
+                    records: monthRecords,
+                    totalEuro,
+                    totalKm,
+                    kmNac,
+                    kmInt,
+                    uHand,
+                    uNorm,
+                    sundays,
+                    adr
+                };
+            }
+
+            function getYearSummary(year) {
+                let totalEuro = 0;
+                let totalKm = 0;
+                let kmNac = 0;
+                let kmInt = 0;
+                let uHand = 0;
+                let uNorm = 0;
+                let sundays = 0;
+                let adr = 0;
+                const monthlyStats = [];
+
+                for (let m = 0; m < 12; m++) {
+                    const ms = getMonthSummary(year, m);
+                    totalEuro += ms.totalEuro;
+                    totalKm += ms.totalKm;
+                    kmNac += ms.kmNac;
+                    kmInt += ms.kmInt;
+                    uHand += ms.uHand;
+                    uNorm += ms.uNorm;
+                    sundays += ms.sundays;
+                    adr += ms.adr;
+                    monthlyStats.push({
+                        monthIndex: m,
+                        name: MONTH_NAMES[m],
+                        shortName: SHORT_MONTHS[m].toUpperCase(),
+                        ...ms
+                    });
+                }
+
+                return {
+                    totalEuro,
+                    totalKm,
+                    kmNac,
+                    kmInt,
+                    uHand,
+                    uNorm,
+                    sundays,
+                    adr,
+                    monthlyStats
+                };
+            }
+
+            /**
+             * ============================================================================
+             * ICONOS SVG INLINE (ZERO DEPENDENCIAS)
+             * ============================================================================
+             */
+            const ICONS = {
+                routeTruck: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+                chevronLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+                chevronRight: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+                user: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+                truck: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+                pencil: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+                trash: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+                plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+                pdf: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>`,
+                close: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+                save: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>`,
+                home: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+                chart: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+                settings: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+                copy: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+                download: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+                upload: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`
+            };
+
+            /**
+             * ============================================================================
+             * NOTIFICACIONES TOAST
+             * ============================================================================
+             */
+            function showToast(message, type) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const el = document.createElement('div');
+                el.className = 'toast-msg' + (type === 'error' ? ' error' : '');
+                el.textContent = message;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => el.remove(), 260);
+                }, 2600);
+            }
+
+            /**
+             * ============================================================================
+             * RENDERIZADO DE VISTAS
+             * ============================================================================
+             */
+            function render() {
+                const app = document.getElementById('app');
+                if (!app) return;
+
+                let contentHtml = '';
+                if (state.activeTab === 'inicio') {
+                    if (state.selectedMonthIndex !== null) {
+                        contentHtml = renderMonthDetailView(state.selectedYear, state.selectedMonthIndex);
+                    } else {
+                        contentHtml = renderHomeView(state.selectedYear);
+                    }
+                } else if (state.activeTab === 'totales') {
+                    contentHtml = renderTotalsView(state.selectedYear);
+                } else if (state.activeTab === 'ajustes') {
+                    contentHtml = renderSettingsView();
+                }
+
+                contentHtml += renderBottomNav();
+                app.innerHTML = contentHtml;
+            }
+
+            function renderBottomNav() {
+                return `
+                    <nav class="bottom-nav no-print" aria-label="Navegación principal">
+                        <button type="button" class="nav-item ${state.activeTab === 'inicio' ? 'active' : ''}" data-action="tab" data-tab="inicio">
+                            ${ICONS.home}
+                            <span>Inicio</span>
+                        </button>
+                        <button type="button" class="nav-item ${state.activeTab === 'totales' ? 'active' : ''}" data-action="tab" data-tab="totales">
+                            ${ICONS.chart}
+                            <span>Totales</span>
+                        </button>
+                        <button type="button" class="nav-item ${state.activeTab === 'ajustes' ? 'active' : ''}" data-action="tab" data-tab="ajustes">
+                            ${ICONS.settings}
+                            <span>Ajustes</span>
+                        </button>
+                    </nav>
+                `;
+            }
+
+            function renderHomeView(year) {
+                const cycles = getBillingCyclesForYear(year);
+                const driverLabel = state.driver.name ? escapeHtml(state.driver.name) : 'Añadir conductor';
+                const vehicleName = state.vehicle.name ? escapeHtml(state.vehicle.name) : 'Mercedes-Benz Actros';
+                const hasPlate = Boolean(state.vehicle.plate);
+                const vehiclePlate = hasPlate ? escapeHtml(state.vehicle.plate) : 'MATRÍCULA';
+
+                const monthsHtml = cycles.map(cycle => {
+                    const ms = getMonthSummary(year, cycle.monthIndex);
+                    return `
+                        <button type="button" class="month-card" data-action="open-month" data-month="${cycle.monthIndex}">
+                            <div class="month-card-left">
+                                <div class="month-badge">${cycle.numberStr}</div>
+                                <div>
+                                    <div class="month-name">${cycle.name}</div>
+                                    <div class="month-range">${cycle.rangeLabel}</div>
+                                    <div class="month-metrics">
+                                        <span class="metric-km">${formatKm(ms.totalKm)}</span>
+                                        <span class="metric-dot">•</span>
+                                        <span class="metric-euro">${formatEuro(ms.totalEuro)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span style="color:#94A3B8;">${ICONS.chevronRight}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <header class="hero-header">
+                        <!-- Barra superior integrada: Título a la izquierda y Selector de año en píldora a la derecha -->
+                        <div class="top-brand-row">
+                            <div class="brand-title-wrap">
+                                <div class="brand-icon-box">
+                                    ${ICONS.routeTruck}
+                                </div>
+                                <h1 class="brand-title-text">Gestión de Rutas</h1>
+                            </div>
+
+                            <div class="year-pill" role="group" aria-label="Selector de año">
+                                <button type="button" class="year-pill-btn" data-action="prev-year" aria-label="Año anterior">
+                                    ${ICONS.chevronLeft}
+                                </button>
+                                <span class="year-pill-value">${year}</span>
+                                <button type="button" class="year-pill-btn" data-action="next-year" aria-label="Año siguiente">
+                                    ${ICONS.chevronRight}
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta panorámica a ancho completo dividida en dos filas limpias -->
+                        <button type="button" class="fleet-card" data-action="edit-profile" aria-label="Editar conductor y vehículo">
+                            <div class="fleet-row">
+                                <div class="fleet-row-left">
+                                    <div class="fleet-row-icon">${ICONS.user}</div>
+                                    <div class="fleet-row-info">
+                                        <span class="fleet-row-label">Conductor</span>
+                                        <span class="fleet-row-value">${driverLabel}</span>
+                                    </div>
+                                </div>
+                                <span class="edit-chip">${ICONS.pencil} Editar</span>
+                            </div>
+
+                            <div class="fleet-row">
+                                <div class="fleet-row-left">
+                                    <div class="fleet-row-icon">${ICONS.truck}</div>
+                                    <div class="fleet-row-info">
+                                        <span class="fleet-row-label">Vehículo</span>
+                                        <span class="fleet-row-value">${vehicleName}</span>
+                                    </div>
+                                </div>
+                                <span class="eu-plate ${hasPlate ? '' : 'empty'}">
+                                    <span class="eu-plate-band">E</span>
+                                    <span class="eu-plate-text">${vehiclePlate}</span>
+                                </span>
+                            </div>
+                        </button>
+                    </header>
+
+                    <main class="content-section">
+                        <div class="section-header">
+                            <div>
+                                <span class="section-title">Meses registrados</span>
+                                <span class="section-subtitle">(12/12)</span>
+                            </div>
+                        </div>
+                        <div class="month-list">
+                            ${monthsHtml}
+                        </div>
+                    </main>
+                `;
+            }
+
+            function renderMonthDetailView(year, monthIndex) {
+                const cycles = getBillingCyclesForYear(year);
+                const cycle = cycles[monthIndex];
+                const ms = getMonthSummary(year, monthIndex);
+
+                let recordsHtml = '';
+                if (ms.records.length === 0) {
+                    recordsHtml = `
+                        <div class="empty-state">
+                            <p style="font-weight:700;color:#1E293B;margin-bottom:0.35rem;">Sin semanas registradas</p>
+                            <p style="font-size:0.84rem;margin-bottom:1rem;">Pulsa "Añadir semana" para registrar tus kilómetros y servicios de ${cycle.name}.</p>
+                            <button type="button" class="btn-primary" data-action="open-record" data-id="">
+                                ${ICONS.plus}
+                                <span>Añadir primera semana</span>
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    recordsHtml = ms.records.map((rec, idx) => {
+                        const b = calculateRecordBreakdown(rec);
+                        const hasOdo = rec.kmStart !== '' && rec.kmEnd !== '' && rec.kmStart !== null && rec.kmEnd !== null && rec.kmStart !== undefined && rec.kmEnd !== undefined;
+                        const odoText = hasOdo
+                            ? `Marcador: ${Number(rec.kmStart).toLocaleString('es-ES')} → ${Number(rec.kmEnd).toLocaleString('es-ES')} km`
+                            : 'Sin lectura de cuentakm';
+
+                        return `
+                            <article class="week-card">
+                                <div class="week-card-head">
+                                    <div>
+                                        <div class="week-title">Semana ${idx + 1}</div>
+                                        <span class="week-tariff-tag">${escapeHtml(b.tariff.name)}</span>
+                                    </div>
+                                    <div>
+                                        <div class="week-total-euro">${formatEuro(b.totalAmount)}</div>
+                                        <div class="week-total-km">${formatKm(b.totalKm)}</div>
+                                    </div>
+                                </div>
+
+                                <div class="week-grid">
+                                    <div class="week-stat-pill">
+                                        <span class="week-stat-label">Km Nac.</span>
+                                        <span class="week-stat-val">${b.kmNac.toLocaleString('es-ES')}</span>
+                                    </div>
+                                    <div class="week-stat-pill">
+                                        <span class="week-stat-label">Km Int.</span>
+                                        <span class="week-stat-val">${b.kmInt.toLocaleString('es-ES')}</span>
+                                    </div>
+                                    <div class="week-stat-pill">
+                                        <span class="week-stat-label">Repartos</span>
+                                        <span class="week-stat-val">${b.uHand}</span>
+                                    </div>
+                                    <div class="week-stat-pill">
+                                        <span class="week-stat-label">Recogidas</span>
+                                        <span class="week-stat-val">${b.uNorm}</span>
+                                    </div>
+                                    <div class="week-stat-pill">
+                                        <span class="week-stat-label">Domingos</span>
+                                        <span class="week-stat-val">${b.sundays}</span>
+                                    </div>
+                                    <div class="week-stat-pill">
+                                        <span class="week-stat-label">Viajes ADR</span>
+                                        <span class="week-stat-val">${b.adr}</span>
+                                    </div>
+                                </div>
+
+                                ${rec.notes ? `<div class="week-notes">📝 ${escapeHtml(rec.notes)}</div>` : ''}
+
+                                <div class="week-actions">
+                                    <span class="odo-badge">${odoText}</span>
+                                    <div class="icon-action-group no-print">
+                                        <button type="button" class="icon-circle-btn" data-action="open-record" data-id="${escapeHtml(rec.id)}" aria-label="Editar semana">
+                                            ${ICONS.pencil}
+                                        </button>
+                                        <button type="button" class="icon-circle-btn danger" data-action="delete-record" data-id="${escapeHtml(rec.id)}" aria-label="Eliminar semana">
+                                            ${ICONS.trash}
+                                        </button>
+                                    </div>
+                                </div>
+                            </article>
+                        `;
+                    }).join('');
+                }
+
+                return `
+                    <header class="hero-header">
+                        <div class="detail-top-bar">
+                            <button type="button" class="pill-header-btn no-print" data-action="close-month">
+                                ${ICONS.chevronLeft}
+                                <span>${year}</span>
+                            </button>
+                            <div class="detail-month-title">
+                                <h1>${cycle.name} ${year}</h1>
+                                <p>${cycle.rangeLabel}</p>
+                            </div>
+                            <button type="button" class="pill-header-btn no-print" data-action="export-pdf" data-year="${year}" data-month="${monthIndex}">
+                                ${ICONS.pdf}
+                                <span>PDF</span>
+                            </button>
+                        </div>
+
+                        <div class="detail-kpi-main">
+                            <div class="kpi-box">
+                                <div class="kpi-label">Total del mes</div>
+                                <div class="kpi-val">${formatEuro(ms.totalEuro)}</div>
+                            </div>
+                            <div class="kpi-box">
+                                <div class="kpi-label">Km totales</div>
+                                <div class="kpi-val">${formatKm(ms.totalKm)}</div>
+                                <div class="kpi-sub">Nac: ${ms.kmNac.toLocaleString('es-ES')} · Int: ${ms.kmInt.toLocaleString('es-ES')}</div>
+                            </div>
+                        </div>
+
+                        <div class="detail-kpi-four">
+                            <div class="mini-kpi">
+                                <span class="mini-kpi-label">Repartos</span>
+                                <span class="mini-kpi-val">${ms.uHand}</span>
+                            </div>
+                            <div class="mini-kpi">
+                                <span class="mini-kpi-label">Recogidas</span>
+                                <span class="mini-kpi-val">${ms.uNorm}</span>
+                            </div>
+                            <div class="mini-kpi">
+                                <span class="mini-kpi-label">Domingos</span>
+                                <span class="mini-kpi-val">${ms.sundays}</span>
+                            </div>
+                            <div class="mini-kpi">
+                                <span class="mini-kpi-label">ADR</span>
+                                <span class="mini-kpi-val">${ms.adr}</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main class="content-section">
+                        <div class="section-header" style="gap:0.5rem;flex-wrap:wrap;">
+                            <h2 class="section-title">Semanas (${ms.records.length})</h2>
+                            <div style="display:flex;gap:0.45rem;" class="no-print">
+                                <button type="button" class="btn-secondary" data-action="export-pdf" data-year="${year}" data-month="${monthIndex}">
+                                    ${ICONS.pdf}
+                                    <span>Exportar PDF</span>
+                                </button>
+                                <button type="button" class="btn-primary" data-action="open-record" data-id="">
+                                    ${ICONS.plus}
+                                    <span>Añadir semana</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            ${recordsHtml}
+                        </div>
+                    </main>
+                `;
+            }
+
+            function renderTotalsView(year) {
+                const ys = getYearSummary(year);
+                const maxEuro = Math.max(...ys.monthlyStats.map(m => m.totalEuro), 1);
+
+                const barsHtml = ys.monthlyStats.map(m => {
+                    const pct = Math.max(4, Math.round((m.totalEuro / maxEuro) * 100));
+                    return `
+                        <div class="chart-col">
+                            <div class="chart-bar" style="height:${pct}%;" title="${m.name}: ${formatEuro(m.totalEuro)}"></div>
+                            <span class="chart-label">${m.shortName.slice(0, 3)}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <header class="hero-header">
+                        <div class="top-brand-row" style="margin-bottom:0.85rem;">
+                            <div class="brand-title-wrap">
+                                <div class="brand-icon-box">${ICONS.chart}</div>
+                                <h1 class="brand-title-text">Resumen Anual</h1>
+                            </div>
+                            <div class="year-pill">
+                                <button type="button" class="year-pill-btn" data-action="prev-year">${ICONS.chevronLeft}</button>
+                                <span class="year-pill-value">${year}</span>
+                                <button type="button" class="year-pill-btn" data-action="next-year">${ICONS.chevronRight}</button>
+                            </div>
+                        </div>
+
+                        <div class="detail-kpi-main" style="margin-bottom:0;">
+                            <div class="kpi-box">
+                                <div class="kpi-label">Total anual</div>
+                                <div class="kpi-val">${formatEuro(ys.totalEuro)}</div>
+                            </div>
+                            <div class="kpi-box">
+                                <div class="kpi-label">Km totales</div>
+                                <div class="kpi-val">${formatKm(ys.totalKm)}</div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main class="content-section">
+                        <div class="white-card">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                                <h2 class="section-title" style="font-size:0.95rem;">Evolución mensual (€)</h2>
+                            </div>
+                            <div class="chart-container">
+                                ${barsHtml}
+                            </div>
+                        </div>
+
+                        <div class="white-card">
+                            <h2 class="section-title" style="font-size:0.95rem;margin-bottom:0.75rem;">Desglose acumulado ${year}</h2>
+                            <div class="grid-2">
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Km Nacionales</span>
+                                    <span class="week-stat-val">${formatKm(ys.kmNac)}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Km Internacionales</span>
+                                    <span class="week-stat-val">${formatKm(ys.kmInt)}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Repartos</span>
+                                    <span class="week-stat-val">${ys.uHand}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Recogidas</span>
+                                    <span class="week-stat-val">${ys.uNorm}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Domingos</span>
+                                    <span class="week-stat-val">${ys.sundays}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Viajes ADR</span>
+                                    <span class="week-stat-val">${ys.adr}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-primary btn-full" data-action="copy-summary">
+                            ${ICONS.copy}
+                            <span>Copiar resumen anual</span>
+                        </button>
+                    </main>
+                `;
+            }
+
+            function renderSettingsView() {
+                const sortedTariffs = [...state.tariffs].sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
+
+                const tariffsHtml = sortedTariffs.map(t => {
+                    const endLabel = t.endDate
+                        ? `<span>${formatLongDate(t.endDate)}</span>`
+                        : `<span style="color:#1D4ED8;font-weight:700;">Vigente</span>`;
+
+                    return `
+                        <div class="white-card">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;margin-bottom:0.75rem;">
+                                <div>
+                                    <div style="font-size:1rem;font-weight:800;color:#1E293B;">${escapeHtml(t.name)}</div>
+                                    <div style="font-size:0.8rem;color:#64748B;margin-top:0.2rem;">
+                                        ${formatLongDate(t.startDate)} → ${endLabel}
+                                    </div>
+                                </div>
+                                <div class="icon-action-group">
+                                    <button type="button" class="icon-circle-btn" data-action="open-tariff" data-id="${escapeHtml(t.id)}" aria-label="Editar tarifa">
+                                        ${ICONS.pencil}
+                                    </button>
+                                    <button type="button" class="icon-circle-btn danger" data-action="delete-tariff" data-id="${escapeHtml(t.id)}" aria-label="Eliminar tarifa">
+                                        ${ICONS.trash}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="week-grid" style="margin-bottom:0;">
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">KM Nac.</span>
+                                    <span class="week-stat-val">${formatRateKm(t.kmNational)}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">KM Int.</span>
+                                    <span class="week-stat-val">${formatRateKm(t.kmInternational)}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Reparto</span>
+                                    <span class="week-stat-val">${formatRateInt(t.unloadHand)}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Recogida</span>
+                                    <span class="week-stat-val">${formatRateInt(t.unloadNormal)}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Domingo</span>
+                                    <span class="week-stat-val">${formatRateInt(t.sundayExtra)}</span>
+                                </div>
+                                <div class="week-stat-pill">
+                                    <span class="week-stat-label">Viaje ADR</span>
+                                    <span class="week-stat-val">${formatRateInt(t.adrExtra)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <header class="hero-header" style="padding-bottom:1.1rem;">
+                        <div class="top-brand-row" style="margin-bottom:0;">
+                            <div class="brand-title-wrap">
+                                <div class="brand-icon-box">${ICONS.settings}</div>
+                                <h1 class="brand-title-text">Ajustes y Tarifas</h1>
+                            </div>
+                        </div>
+                    </header>
+
+                    <main class="content-section">
+                        <!-- Períodos de tarifa -->
+                        <div class="section-header">
+                            <h2 class="section-title">Períodos de tarifa</h2>
+                            <button type="button" class="btn-primary" data-action="open-tariff" data-id="">
+                                ${ICONS.plus}
+                                <span>Nueva tarifa</span>
+                            </button>
+                        </div>
+
+                        <div class="info-banner">
+                            Define los períodos con sus tarifas. La app aplica automáticamente la tarifa del período correspondiente a cada semana.
+                        </div>
+
+                        <div>
+                            ${tariffsHtml}
+                        </div>
+
+                        <!-- Copia de seguridad JSON -->
+                        <div class="section-header" style="margin-top:1.1rem;">
+                            <h2 class="section-title">Copia de seguridad</h2>
+                        </div>
+                        <div class="white-card">
+                            <p style="font-size:0.82rem;color:#64748B;margin-bottom:0.8rem;">
+                                Guarda o restaura todos tus meses, semanas, tarifas y datos del vehículo en formato JSON.
+                            </p>
+                            <div class="grid-2">
+                                <button type="button" class="btn-secondary" style="border-radius:12px;padding:0.7rem;" data-action="export-json">
+                                    ${ICONS.download}
+                                    <span>Exportar JSON</span>
+                                </button>
+                                <label class="btn-secondary" style="border-radius:12px;padding:0.7rem;cursor:pointer;">
+                                    ${ICONS.upload}
+                                    <span>Importar JSON</span>
+                                    <input type="file" accept=".json,application/json" id="import-json-input" style="display:none;">
+                                </label>
+                            </div>
+                        </div>
+                    </main>
+                `;
+            }
+
+            /**
+             * ============================================================================
+             * MODALES SLIDE-UP (PERFIL, SEMANA SIN FECHAS, TARIFA)
+             * ============================================================================
+             */
+            function closeModal() {
+                const root = document.getElementById('modal-root');
+                if (root) root.innerHTML = '';
+            }
+
+            function openProfileModal() {
+                const root = document.getElementById('modal-root');
+                if (!root) return;
+
+                root.innerHTML = `
+                    <div class="modal-backdrop" data-action="close-backdrop">
+                        <div class="modal-sheet" onclick="event.stopPropagation()">
+                            <div class="sheet-handle"></div>
+                            <div class="sheet-header">
+                                <h3 class="sheet-title">Conductor y Vehículo</h3>
+                                <button type="button" data-action="close-modal" aria-label="Cerrar">${ICONS.close}</button>
+                            </div>
+
+                            <form id="profile-form">
+                                <div class="form-group">
+                                    <label class="form-label" for="input-driver-name">Nombre del conductor</label>
+                                    <input type="text" id="input-driver-name" class="form-input" placeholder="Ej. Carlos García" value="${escapeHtml(state.driver.name)}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="input-vehicle-name">Modelo del vehículo</label>
+                                    <input type="text" id="input-vehicle-name" class="form-input" placeholder="Ej. Mercedes-Benz Actros" value="${escapeHtml(state.vehicle.name)}">
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="input-vehicle-plate">Matrícula</label>
+                                    <input type="text" id="input-vehicle-plate" class="form-input" style="text-transform:uppercase;" placeholder="Ej. 1234 ABC" value="${escapeHtml(state.vehicle.plate)}">
+                                </div>
+
+                                <button type="submit" class="btn-primary btn-full" style="margin-top:0.5rem;">
+                                    ${ICONS.save}
+                                    <span>Guardar datos</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function openRecordModal(recordId) {
+                const root = document.getElementById('modal-root');
+                if (!root) return;
+
+                const isEdit = Boolean(recordId);
+                const existing = isEdit ? state.records.find(r => r.id === recordId) : null;
+                const cycles = getBillingCyclesForYear(state.selectedYear);
+                const cycle = cycles[state.selectedMonthIndex ?? 0];
+                const applicableTariff = getApplicableTariff(cycle.endIso);
+
+                const kmStartVal = existing && existing.kmStart !== '' && existing.kmStart !== null ? existing.kmStart : '';
+                const kmEndVal = existing && existing.kmEnd !== '' && existing.kmEnd !== null ? existing.kmEnd : '';
+                const kmNacVal = existing ? (existing.kmNational || 0) : '';
+                const kmIntVal = existing ? (existing.kmInternational || 0) : '';
+                const uHandVal = existing ? (existing.unloadHand || 0) : 0;
+                const uNormVal = existing ? (existing.unloadNormal || 0) : 0;
+                const sunVal = existing ? (existing.sundays || 0) : 0;
+                const adrVal = existing ? (existing.adrDays || 0) : 0;
+                const notesVal = existing ? (existing.notes || '') : '';
+
+                root.innerHTML = `
+                    <div class="modal-backdrop" data-action="close-backdrop">
+                        <div class="modal-sheet" onclick="event.stopPropagation()">
+                            <div class="sheet-handle"></div>
+                            <div class="sheet-header">
+                                <div>
+                                    <h3 class="sheet-title">${isEdit ? 'Editar semana' : 'Añadir semana'}</h3>
+                                    <div style="font-size:0.75rem;color:#2563EB;font-weight:600;margin-top:2px;">
+                                        Tarifa aplicada: ${escapeHtml(applicableTariff.name)}
+                                    </div>
+                                </div>
+                                <button type="button" data-action="close-modal" aria-label="Cerrar">${ICONS.close}</button>
+                            </div>
+
+                            <form id="record-form" data-record-id="${escapeHtml(recordId || '')}">
+                                <div class="form-box">
+                                    <div class="form-box-title">Cuentakilómetros (Opcional)</div>
+                                    <div class="grid-2">
+                                        <div>
+                                            <label class="form-label" for="rec-km-start">Km inicial</label>
+                                            <input type="number" id="rec-km-start" class="form-input" placeholder="Ej. 450120" value="${kmStartVal}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="rec-km-end">Km final</label>
+                                            <input type="number" id="rec-km-end" class="form-input" placeholder="Ej. 452380" value="${kmEndVal}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-box">
+                                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+                                        <span class="form-box-title" style="margin-bottom:0;">Kilómetros facturables</span>
+                                        <span id="live-km-total" style="font-size:0.78rem;font-weight:800;color:#1D4ED8;">Total: ${(Number(kmNacVal || 0) + Number(kmIntVal || 0)).toLocaleString('es-ES')} km</span>
+                                    </div>
+                                    <div class="grid-2">
+                                        <div>
+                                            <label class="form-label" for="rec-km-nac">Km Nacional</label>
+                                            <input type="number" step="1" min="0" id="rec-km-nac" class="form-input" placeholder="0" value="${kmNacVal}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="rec-km-int">Km Internacional</label>
+                                            <input type="number" step="1" min="0" id="rec-km-int" class="form-input" placeholder="0" value="${kmIntVal}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-box">
+                                    <div class="form-box-title">Servicios y Extras</div>
+                                    <div class="grid-2" style="margin-bottom:0.65rem;">
+                                        <div>
+                                            <label class="form-label" for="rec-u-hand">Repartos</label>
+                                            <input type="number" step="1" min="0" id="rec-u-hand" class="form-input" value="${uHandVal}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="rec-u-norm">Recogidas</label>
+                                            <input type="number" step="1" min="0" id="rec-u-norm" class="form-input" value="${uNormVal}">
+                                        </div>
+                                    </div>
+                                    <div class="grid-2">
+                                        <div>
+                                            <label class="form-label" for="rec-sundays">Domingos</label>
+                                            <input type="number" step="1" min="0" id="rec-sundays" class="form-input" value="${sunVal}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="rec-adr">Viajes ADR</label>
+                                            <input type="number" step="1" min="0" id="rec-adr" class="form-input" value="${adrVal}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="rec-notes">Notas / Ruta (Opcional)</label>
+                                    <input type="text" id="rec-notes" class="form-input" placeholder="Ej. Ruta Francia - Alemania" value="${escapeHtml(notesVal)}">
+                                </div>
+
+                                <button type="submit" class="btn-primary btn-full">
+                                    ${ICONS.save}
+                                    <span>${isEdit ? 'Actualizar semana' : 'Guardar semana'}</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function openTariffModal(tariffId) {
+                const root = document.getElementById('modal-root');
+                if (!root) return;
+
+                const isEdit = Boolean(tariffId);
+                const existing = isEdit ? state.tariffs.find(t => t.id === tariffId) : null;
+
+                const nameVal = existing ? existing.name : '';
+                const startVal = existing ? existing.startDate : `${state.selectedYear}-01-01`;
+                const endVal = existing ? (existing.endDate || '') : '';
+                const kmNacVal = existing ? existing.kmNational : 0.09;
+                const kmIntVal = existing ? existing.kmInternational : 0.14;
+                const uHandVal = existing ? existing.unloadHand : 10;
+                const uNormVal = existing ? existing.unloadNormal : 10;
+                const sunVal = existing ? existing.sundayExtra : 50;
+                const adrVal = existing ? existing.adrExtra : 20;
+
+                root.innerHTML = `
+                    <div class="modal-backdrop" data-action="close-backdrop">
+                        <div class="modal-sheet" onclick="event.stopPropagation()">
+                            <div class="sheet-handle"></div>
+                            <div class="sheet-header">
+                                <h3 class="sheet-title">${isEdit ? 'Editar tarifa' : 'Nueva tarifa'}</h3>
+                                <button type="button" data-action="close-modal" aria-label="Cerrar">${ICONS.close}</button>
+                            </div>
+
+                            <form id="tariff-form" data-tariff-id="${escapeHtml(tariffId || '')}">
+                                <div class="form-group">
+                                    <label class="form-label" for="tar-name">Nombre del período *</label>
+                                    <input type="text" id="tar-name" class="form-input" required placeholder="Ej. Tarifa 2026" value="${escapeHtml(nameVal)}">
+                                </div>
+
+                                <div class="grid-2" style="margin-bottom:0.85rem;">
+                                    <div>
+                                        <label class="form-label" for="tar-start">Fecha inicio *</label>
+                                        <input type="date" id="tar-start" class="form-input" required value="${startVal}">
+                                    </div>
+                                    <div>
+                                        <label class="form-label" for="tar-end">Fecha fin (vacío = vigente)</label>
+                                        <input type="date" id="tar-end" class="form-input" value="${endVal}">
+                                    </div>
+                                </div>
+
+                                <div class="form-box">
+                                    <div class="form-box-title">Tarifas por KM</div>
+                                    <div class="grid-2">
+                                        <div>
+                                            <label class="form-label" for="tar-km-nac">€/km Nacional</label>
+                                            <input type="number" step="0.001" min="0" id="tar-km-nac" class="form-input" required value="${kmNacVal}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="tar-km-int">€/km Internacional</label>
+                                            <input type="number" step="0.001" min="0" id="tar-km-int" class="form-input" required value="${kmIntVal}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-box">
+                                    <div class="form-box-title">Tarifas por Reparto / Recogida</div>
+                                    <div class="grid-2">
+                                        <div>
+                                            <label class="form-label" for="tar-u-hand">€ por reparto</label>
+                                            <input type="number" step="0.5" min="0" id="tar-u-hand" class="form-input" required value="${uHandVal}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="tar-u-norm">€ por recogida</label>
+                                            <input type="number" step="0.5" min="0" id="tar-u-norm" class="form-input" required value="${uNormVal}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-box">
+                                    <div class="form-box-title">Extras</div>
+                                    <div class="grid-2">
+                                        <div>
+                                            <label class="form-label" for="tar-sun">€ por domingo</label>
+                                            <input type="number" step="0.5" min="0" id="tar-sun" class="form-input" required value="${sunVal}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="tar-adr">€ por viaje ADR</label>
+                                            <input type="number" step="0.5" min="0" id="tar-adr" class="form-input" required value="${adrVal}">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn-primary btn-full">
+                                    ${ICONS.save}
+                                    <span>${isEdit ? 'Actualizar tarifa' : 'Guardar tarifa'}</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }
+
+            /**
+             * ============================================================================
+             * GENERADOR DE PDF BINARIO NATIVO EN JAVASCRIPT PURO (SIN DEPENDENCIAS)
+             * ============================================================================
+             */
+            function encodePdfWinAnsi(text) {
+                const str = String(text || '')
+                    .replace(/€/g, '\x80')
+                    .replace(/→/g, '->')
+                    .replace(/•/g, '-');
+                const bytes = [];
+                for (let i = 0; i < str.length; i++) {
+                    const code = str.charCodeAt(i);
+                    if (code === 0x28 || code === 0x29 || code === 0x5c) {
+                        bytes.push(0x5c, code);
+                    } else if (code <= 0xff) {
+                        bytes.push(code);
+                    } else {
+                        bytes.push(0x3f);
+                    }
+                }
+                return bytes;
+            }
+
+            function exportMonthToPDF(year, monthIndex) {
+                try {
+                    const cycles = getBillingCyclesForYear(year);
+                    const cycle = cycles[monthIndex];
+                    const ms = getMonthSummary(year, monthIndex);
+                    const activeTariff = getApplicableTariff(cycle.endIso);
+
+                    const W = 595.28;
+                    const H = 841.89;
+                    const margin = 38;
+                    const contentW = W - margin * 2;
+
+                    const ops = [];
+                    const pushOp = (line) => ops.push(line);
+
+                    const setFillRGB = (r, g, b) => pushOp(`${(r / 255).toFixed(3)} ${(g / 255).toFixed(3)} ${(b / 255).toFixed(3)} rg`);
+                    const setStrokeRGB = (r, g, b) => pushOp(`${(r / 255).toFixed(3)} ${(g / 255).toFixed(3)} ${(b / 255).toFixed(3)} RG`);
+                    const drawRect = (x, topY, w, h, mode) => {
+                        const pdfY = H - topY - h;
+                        pushOp(`${x.toFixed(2)} ${pdfY.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${mode}`);
+                    };
+                    const drawLine = (x1, topY1, x2, topY2, lineWidth) => {
+                        pushOp(`${(lineWidth || 0.6).toFixed(2)} w ${(x1).toFixed(2)} ${(H - topY1).toFixed(2)} m ${(x2).toFixed(2)} ${(H - topY2).toFixed(2)} l S`);
+                    };
+                    const textItems = [];
+                    const addText = (txt, x, topY, fontRef, size, r, g, b) => {
+                        textItems.push({
+                            txt: String(txt || ''),
+                            x,
+                            pdfY: H - topY,
+                            fontRef: fontRef || 'F1',
+                            size: size || 10,
+                            r: r ?? 30,
+                            g: g ?? 41,
+                            b: b ?? 59
+                        });
+                    };
+
+                    // Banner superior
+                    setFillRGB(30, 58, 138);
+                    drawRect(0, 0, W, 98, 'f');
+                    setFillRGB(37, 99, 235);
+                    drawRect(0, 98, W, 5, 'f');
+
+                    addText('GESTION DE RUTAS  -  LIQUIDACION MENSUAL', margin, 32, 'F2', 9.5, 191, 219, 254);
+                    addText(`${cycle.name.toUpperCase()} ${year}`, margin, 60, 'F2', 21, 255, 255, 255);
+
+                    const cycleRangeFull = `Ciclo: ${formatShortDateWithYear(cycle.startIso)} - ${formatShortDateWithYear(cycle.endIso)}`;
+                    addText(cycleRangeFull, margin, 82, 'F1', 10, 219, 234, 254);
+
+                    const emitDate = new Date().toLocaleDateString('es-ES');
+                    addText(`Emitido: ${emitDate}`, W - margin - 92, 82, 'F1', 9.5, 219, 234, 254);
+
+                    let y = 120;
+
+                    // Bloque Conductor, Vehículo y Tarifa
+                    setFillRGB(248, 250, 252);
+                    setStrokeRGB(226, 232, 240);
+                    pushOp('0.8 w');
+                    drawRect(margin, y, contentW, 56, 'B');
+
+                    const col3 = contentW / 3;
+                    const driverTxt = (state.driver.name || 'No especificado').slice(0, 28);
+                    const vehTxt = ([state.vehicle.name || 'Mercedes-Benz Actros', state.vehicle.plate].filter(Boolean).join(' - ')).slice(0, 30);
+                    const tarTxt = (activeTariff ? activeTariff.name : 'Tarifa estándar').slice(0, 28);
+
+                    addText('CONDUCTOR', margin + 10, y + 18, 'F2', 7.5, 100, 116, 139);
+                    addText(driverTxt, margin + 10, y + 36, 'F2', 9.5, 30, 41, 59);
+
+                    addText('VEHICULO / MATRICULA', margin + col3 + 10, y + 18, 'F2', 7.5, 100, 116, 139);
+                    addText(vehTxt, margin + col3 + 10, y + 36, 'F2', 9.5, 30, 41, 59);
+
+                    addText('TARIFA APLICADA', margin + col3 * 2 + 10, y + 18, 'F2', 7.5, 100, 116, 139);
+                    addText(tarTxt, margin + col3 * 2 + 10, y + 36, 'F2', 9.5, 29, 78, 216);
+
+                    y += 74;
+
+                    // Resumen del ciclo
+                    addText('RESUMEN DEL CICLO', margin, y, 'F2', 11, 30, 41, 59);
+                    y += 10;
+
+                    const halfW = (contentW - 10) / 2;
+                    setFillRGB(239, 246, 255);
+                    setStrokeRGB(191, 219, 254);
+                    drawRect(margin, y, halfW, 52, 'B');
+                    addText('TOTAL A LIQUIDAR', margin + 12, y + 18, 'F2', 8, 29, 78, 216);
+                    addText(formatEuro(ms.totalEuro), margin + 12, y + 40, 'F2', 16, 30, 58, 138);
+
+                    setFillRGB(248, 250, 252);
+                    setStrokeRGB(226, 232, 240);
+                    drawRect(margin + halfW + 10, y, halfW, 52, 'B');
+                    addText('KILOMETROS TOTALES', margin + halfW + 22, y + 18, 'F2', 8, 100, 116, 139);
+                    addText(formatKm(ms.totalKm), margin + halfW + 22, y + 36, 'F2', 13, 30, 41, 59);
+                    addText(`Nac: ${ms.kmNac.toLocaleString('es-ES')} km  |  Int: ${ms.kmInt.toLocaleString('es-ES')} km`, margin + halfW + 22, y + 47, 'F1', 8, 100, 116, 139);
+
+                    y += 60;
+
+                    const gap4 = 8;
+                    const box4W = (contentW - gap4 * 3) / 4;
+                    const miniList = [
+                        { label: 'REPARTOS', val: String(ms.uHand) },
+                        { label: 'RECOGIDAS', val: String(ms.uNorm) },
+                        { label: 'DOMINGOS', val: String(ms.sundays) },
+                        { label: 'VIAJES ADR', val: String(ms.adr) }
+                    ];
+
+                    miniList.forEach((item, idx) => {
+                        const bx = margin + idx * (box4W + gap4);
+                        setFillRGB(248, 250, 252);
+                        setStrokeRGB(226, 232, 240);
+                        drawRect(bx, y, box4W, 40, 'B');
+                        addText(item.label, bx + 12, y + 15, 'F2', 7.5, 100, 116, 139);
+                        addText(item.val, bx + 12, y + 32, 'F2', 12, 30, 41, 59);
+                    });
+
+                    y += 60;
+
+                    // Tabla de desglose semanal
+                    addText('DESGLOSE SEMANAL', margin, y, 'F2', 11, 30, 41, 59);
+                    y += 10;
+
+                    const cols = [
+                        { label: 'Semana', w: 54 },
+                        { label: 'Cuentakm', w: 86 },
+                        { label: 'Km Nac.', w: 52 },
+                        { label: 'Km Int.', w: 52 },
+                        { label: 'Rep.', w: 32 },
+                        { label: 'Rec.', w: 32 },
+                        { label: 'Dom.', w: 32 },
+                        { label: 'ADR', w: 32 },
+                        { label: 'Notas', w: 82 },
+                        { label: 'Total', w: 65 }
+                    ];
+
+                    setFillRGB(30, 58, 138);
+                    drawRect(margin, y, contentW, 24, 'f');
+                    let cx = margin;
+                    cols.forEach(c => {
+                        addText(c.label, cx + 4, y + 15, 'F2', 7.5, 255, 255, 255);
+                        cx += c.w;
+                    });
+                    y += 24;
+
+                    if (ms.records.length === 0) {
+                        setFillRGB(248, 250, 252);
+                        setStrokeRGB(226, 232, 240);
+                        drawRect(margin, y, contentW, 28, 'B');
+                        addText('No hay semanas registradas en este ciclo mensual.', margin + 12, y + 18, 'F1', 8.5, 100, 116, 139);
+                        y += 28;
+                    } else {
+                        ms.records.slice(0, 14).forEach((rec, idx) => {
+                            const b = calculateRecordBreakdown(rec);
+                            const rowH = 22;
+                            if (idx % 2 === 1) {
+                                setFillRGB(248, 250, 252);
+                                drawRect(margin, y, contentW, rowH, 'f');
+                            }
+                            setStrokeRGB(226, 232, 240);
+                            drawLine(margin, y + rowH, margin + contentW, y + rowH, 0.5);
+
+                            const hasOdo = rec.kmStart !== '' && rec.kmEnd !== '' && rec.kmStart !== null && rec.kmEnd !== null;
+                            const odoStr = hasOdo ? `${rec.kmStart}-${rec.kmEnd}` : '-';
+
+                            const vals = [
+                                `Sem. ${idx + 1}`,
+                                odoStr.slice(0, 17),
+                                b.kmNac.toLocaleString('es-ES'),
+                                b.kmInt.toLocaleString('es-ES'),
+                                String(b.uHand),
+                                String(b.uNorm),
+                                String(b.sundays),
+                                String(b.adr),
+                                (rec.notes || '-').slice(0, 15),
+                                formatEuro(b.totalAmount)
+                            ];
+
+                            let rx = margin;
+                            vals.forEach((v, cIdx) => {
+                                const isBold = cIdx === 0 || cIdx === 9;
+                                addText(v, rx + 4, y + 14.5, isBold ? 'F2' : 'F1', 7.8, cIdx === 9 ? 29 : 30, cIdx === 9 ? 78 : 41, cIdx === 9 ? 216 : 59);
+                                rx += cols[cIdx].w;
+                            });
+                            y += rowH;
+                        });
+                    }
+
+                    // Fila de totales
+                    setFillRGB(239, 246, 255);
+                    setStrokeRGB(147, 197, 253);
+                    drawRect(margin, y, contentW, 25, 'B');
+                    const totVals = [
+                        'TOTAL',
+                        `${ms.totalKm.toLocaleString('es-ES')} km`,
+                        ms.kmNac.toLocaleString('es-ES'),
+                        ms.kmInt.toLocaleString('es-ES'),
+                        String(ms.uHand),
+                        String(ms.uNorm),
+                        String(ms.sundays),
+                        String(ms.adr),
+                        '',
+                        formatEuro(ms.totalEuro)
+                    ];
+                    let tx = margin;
+                    totVals.forEach((v, cIdx) => {
+                        addText(v, tx + 4, y + 16, 'F2', 8, 30, 58, 138);
+                        tx += cols[cIdx].w;
+                    });
+
+                    addText('Documento generado por Gestion de Rutas', margin + 165, H - 30, 'F1', 8, 148, 163, 184);
+
+                    // Ensamblado binario PDF 1.4
+                    const streamChunks = [];
+                    const pushAscii = (s) => {
+                        for (let i = 0; i < s.length; i++) streamChunks.push(s.charCodeAt(i));
+                    };
+
+                    pushAscii(ops.join('\n') + '\n');
+                    textItems.forEach(item => {
+                        pushAscii(`BT /${item.fontRef} ${item.size} Tf ${(item.r / 255).toFixed(3)} ${(item.g / 255).toFixed(3)} ${(item.b / 255).toFixed(3)} rg ${item.x.toFixed(2)} ${item.pdfY.toFixed(2)} Td (`);
+                        const encoded = encodePdfWinAnsi(item.txt);
+                        for (let i = 0; i < encoded.length; i++) streamChunks.push(encoded[i]);
+                        pushAscii(`) Tj ET\n`);
+                    });
+
+                    const streamBytes = new Uint8Array(streamChunks);
+
+                    const pdfParts = [];
+                    const offsets = [0];
+                    let currentOffset = 0;
+
+                    const appendStr = (s) => {
+                        const arr = new Uint8Array(s.length);
+                        for (let i = 0; i < s.length; i++) arr[i] = s.charCodeAt(i);
+                        pdfParts.push(arr);
+                        currentOffset += arr.length;
+                    };
+
+                    const appendBytes = (u8) => {
+                        pdfParts.push(u8);
+                        currentOffset += u8.length;
+                    };
+
+                    appendStr('%PDF-1.4\n');
+
+                    offsets.push(currentOffset);
+                    appendStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+                    offsets.push(currentOffset);
+                    appendStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+
+                    offsets.push(currentOffset);
+                    appendStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W.toFixed(2)} ${H.toFixed(2)}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>\nendobj\n`);
+
+                    offsets.push(currentOffset);
+                    appendStr('4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n');
+
+                    offsets.push(currentOffset);
+                    appendStr('5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n');
+
+                    offsets.push(currentOffset);
+                    appendStr(`6 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`);
+                    appendBytes(streamBytes);
+                    appendStr('\nendstream\nendobj\n');
+
+                    const xrefOffset = currentOffset;
+                    appendStr(`xref\n0 ${offsets.length}\n`);
+                    appendStr('0000000000 65535 f \n');
+                    for (let i = 1; i < offsets.length; i++) {
+                        appendStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+                    }
+
+                    appendStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+                    const blob = new Blob(pdfParts, { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    const safeMonth = cycle.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    const fileName = `Liquidacion_${safeMonth}_${year}.pdf`;
+
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+                    showToast('PDF exportado correctamente');
+                } catch (err) {
+                    console.error('Error generando PDF:', err);
+                    showToast('Abriendo vista de impresión PDF...');
+                    window.print();
+                }
+            }
+
+            /**
+             * ============================================================================
+             * PORTAPAPELES Y COPIA DE SEGURIDAD JSON
+             * ============================================================================
+             */
+            function copyYearSummaryToClipboard() {
+                const year = state.selectedYear;
+                const ys = getYearSummary(year);
+                const lines = [
+                    `GESTIÓN DE RUTAS - RESUMEN ${year}`,
+                    state.driver.name ? `Conductor: ${state.driver.name}` : null,
+                    `Vehículo: ${state.vehicle.name || 'Mercedes-Benz Actros'}${state.vehicle.plate ? ' (' + state.vehicle.plate + ')' : ''}`,
+                    `--------------------------------`,
+                    `Total Anual: ${formatEuro(ys.totalEuro)}`,
+                    `Km Totales: ${formatKm(ys.totalKm)} (Nac: ${formatKm(ys.kmNac)} | Int: ${formatKm(ys.kmInt)})`,
+                    `Repartos: ${ys.uHand} | Recogidas: ${ys.uNorm}`,
+                    `Domingos: ${ys.sundays} | Viajes ADR: ${ys.adr}`
+                ].filter(Boolean).join('\n');
+
+                const textarea = document.createElement('textarea');
+                textarea.value = lines;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Resumen copiado al portapapeles');
+                } catch (e) {
+                    showToast('No se pudo copiar el texto', 'error');
+                }
+                textarea.remove();
+            }
+
+            function exportBackupJSON() {
+                try {
+                    const dataStr = JSON.stringify(state, null, 2);
+                    const blob = new Blob([dataStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `Gestion_Rutas_Backup_${state.selectedYear}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 3000);
+                    showToast('Copia de seguridad descargada');
+                } catch (e) {
+                    showToast('Error al exportar copia de seguridad', 'error');
+                }
+            }
+
+            /**
+             * ============================================================================
+             * DELEGACIÓN DE EVENTOS GLOBALES
+             * ============================================================================
+             */
+            document.addEventListener('click', function (e) {
+                const target = e.target.closest('[data-action]');
+                if (!target) return;
+
+                const action = target.getAttribute('data-action');
+
+                if (action === 'tab') {
+                    const tab = target.getAttribute('data-tab');
+                    state.activeTab = tab;
+                    if (tab !== 'inicio') state.selectedMonthIndex = null;
+                    render();
+                } else if (action === 'prev-year') {
+                    state.selectedYear -= 1;
+                    saveState();
+                    render();
+                } else if (action === 'next-year') {
+                    state.selectedYear += 1;
+                    saveState();
+                    render();
+                } else if (action === 'open-month') {
+                    state.selectedMonthIndex = Number(target.getAttribute('data-month'));
+                    render();
+                    window.scrollTo(0, 0);
+                } else if (action === 'close-month') {
+                    state.selectedMonthIndex = null;
+                    render();
+                } else if (action === 'edit-profile') {
+                    openProfileModal();
+                } else if (action === 'open-record') {
+                    openRecordModal(target.getAttribute('data-id') || null);
+                } else if (action === 'delete-record') {
+                    const id = target.getAttribute('data-id');
+                    state.records = state.records.filter(r => r.id !== id);
+                    saveState();
+                    render();
+                    showToast('Semana eliminada');
+                } else if (action === 'open-tariff') {
+                    openTariffModal(target.getAttribute('data-id') || null);
+                } else if (action === 'delete-tariff') {
+                    const id = target.getAttribute('data-id');
+                    if (state.tariffs.length <= 1) {
+                        showToast('Debe existir al menos un período de tarifa', 'error');
+                        return;
+                    }
+                    state.tariffs = state.tariffs.filter(t => t.id !== id);
+                    saveState();
+                    render();
+                    showToast('Tarifa eliminada');
+                } else if (action === 'export-pdf') {
+                    const y = Number(target.getAttribute('data-year'));
+                    const m = Number(target.getAttribute('data-month'));
+                    exportMonthToPDF(y, m);
+                } else if (action === 'copy-summary') {
+                    copyYearSummaryToClipboard();
+                } else if (action === 'export-json') {
+                    exportBackupJSON();
+                } else if (action === 'close-modal' || action === 'close-backdrop') {
+                    closeModal();
+                }
+            });
+
+            // Cálculo en tiempo real en formulario de semana
+            document.addEventListener('input', function (e) {
+                if (e.target.id === 'rec-km-nac' || e.target.id === 'rec-km-int') {
+                    const nac = Number(document.getElementById('rec-km-nac')?.value) || 0;
+                    const intl = Number(document.getElementById('rec-km-int')?.value) || 0;
+                    const badge = document.getElementById('live-km-total');
+                    if (badge) {
+                        badge.textContent = `Total: ${(nac + intl).toLocaleString('es-ES')} km`;
+                    }
+                } else if (e.target.id === 'rec-km-start' || e.target.id === 'rec-km-end') {
+                    const start = Number(document.getElementById('rec-km-start')?.value);
+                    const end = Number(document.getElementById('rec-km-end')?.value);
+                    const nacInput = document.getElementById('rec-km-nac');
+                    const intInput = document.getElementById('rec-km-int');
+                    if (start > 0 && end > start && nacInput && !nacInput.value && (!intInput || !intInput.value)) {
+                        nacInput.value = end - start;
+                        const badge = document.getElementById('live-km-total');
+                        if (badge) badge.textContent = `Total: ${(end - start).toLocaleString('es-ES')} km`;
+                    }
+                }
+            });
+
+            // Importación de JSON
+            document.addEventListener('change', function (e) {
+                if (e.target.id === 'import-json-input' && e.target.files && e.target.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        try {
+                            const imported = JSON.parse(ev.target.result);
+                            if (imported && typeof imported === 'object') {
+                                state = {
+                                    ...DEFAULT_STATE,
+                                    ...imported,
+                                    selectedMonthIndex: null,
+                                    driver: { ...DEFAULT_STATE.driver, ...(imported.driver || {}) },
+                                    vehicle: { ...DEFAULT_STATE.vehicle, ...(imported.vehicle || {}) },
+                                    tariffs: Array.isArray(imported.tariffs) && imported.tariffs.length ? imported.tariffs : DEFAULT_STATE.tariffs,
+                                    records: Array.isArray(imported.records) ? imported.records : []
+                                };
+                                saveState();
+                                render();
+                                showToast('Datos restaurados correctamente');
+                            }
+                        } catch (err) {
+                            showToast('Archivo JSON no válido', 'error');
+                        }
+                    };
+                    reader.readAsText(e.target.files[0]);
+                }
+            });
+
+            // Envío de formularios
+            document.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                if (e.target.id === 'profile-form') {
+                    state.driver.name = (document.getElementById('input-driver-name')?.value || '').trim();
+                    state.vehicle.name = (document.getElementById('input-vehicle-name')?.value || '').trim() || 'Mercedes-Benz Actros';
+                    state.vehicle.plate = (document.getElementById('input-vehicle-plate')?.value || '').trim().toUpperCase();
+                    saveState();
+                    closeModal();
+                    render();
+                    showToast('Datos actualizados');
+                } else if (e.target.id === 'record-form') {
+                    const existingId = e.target.getAttribute('data-record-id');
+                    const kmStartRaw = document.getElementById('rec-km-start')?.value;
+                    const kmEndRaw = document.getElementById('rec-km-end')?.value;
+                    const kmNational = Number(document.getElementById('rec-km-nac')?.value) || 0;
+                    const kmInternational = Number(document.getElementById('rec-km-int')?.value) || 0;
+                    const unloadHand = Number(document.getElementById('rec-u-hand')?.value) || 0;
+                    const unloadNormal = Number(document.getElementById('rec-u-norm')?.value) || 0;
+                    const sundays = Number(document.getElementById('rec-sundays')?.value) || 0;
+                    const adrDays = Number(document.getElementById('rec-adr')?.value) || 0;
+                    const notes = (document.getElementById('rec-notes')?.value || '').trim();
+
+                    const cycles = getBillingCyclesForYear(state.selectedYear);
+                    const cycle = cycles[state.selectedMonthIndex ?? 0];
+
+                    const payload = {
+                        id: existingId || ('rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                        year: state.selectedYear,
+                        monthIndex: state.selectedMonthIndex ?? 0,
+                        startDate: cycle.endIso,
+                        endDate: cycle.endIso,
+                        kmStart: kmStartRaw !== '' ? Number(kmStartRaw) : '',
+                        kmEnd: kmEndRaw !== '' ? Number(kmEndRaw) : '',
+                        kmNational,
+                        kmInternational,
+                        unloadHand,
+                        unloadNormal,
+                        sundays,
+                        adrDays,
+                        notes
+                    };
+
+                    if (existingId) {
+                        const idx = state.records.findIndex(r => r.id === existingId);
+                        if (idx !== -1) state.records[idx] = payload;
+                    } else {
+                        state.records.push(payload);
+                    }
+
+                    saveState();
+                    closeModal();
+                    render();
+                    showToast(existingId ? 'Semana actualizada' : 'Semana añadida');
+                } else if (e.target.id === 'tariff-form') {
+                    const existingId = e.target.getAttribute('data-tariff-id');
+                    const name = (document.getElementById('tar-name')?.value || '').trim();
+                    const startDate = document.getElementById('tar-start')?.value || '';
+                    const endDate = document.getElementById('tar-end')?.value || '';
+                    const kmNational = Number(document.getElementById('tar-km-nac')?.value) || 0;
+                    const kmInternational = Number(document.getElementById('tar-km-int')?.value) || 0;
+                    const unloadHand = Number(document.getElementById('tar-u-hand')?.value) || 0;
+                    const unloadNormal = Number(document.getElementById('tar-u-norm')?.value) || 0;
+                    const sundayExtra = Number(document.getElementById('tar-sun')?.value) || 0;
+                    const adrExtra = Number(document.getElementById('tar-adr')?.value) || 0;
+
+                    if (!name || !startDate) {
+                        showToast('Completa el nombre y la fecha de inicio', 'error');
+                        return;
+                    }
+
+                    const tariffObj = {
+                        id: existingId || ('tar-' + Date.now()),
+                        name,
+                        startDate,
+                        endDate,
+                        kmNational,
+                        kmInternational,
+                        unloadHand,
+                        unloadNormal,
+                        sundayExtra,
+                        adrExtra
+                    };
+
+                    if (existingId) {
+                        const idx = state.tariffs.findIndex(t => t.id === existingId);
+                        if (idx !== -1) state.tariffs[idx] = tariffObj;
+                    } else {
+                        state.tariffs.push(tariffObj);
+                    }
+
+                    saveState();
+                    closeModal();
+                    render();
+                    showToast(existingId ? 'Tarifa actualizada' : 'Tarifa creada');
+                }
+            });
+
+            function initApp() {
+                try {
+                    render();
+                } catch (err) {
+                    console.error('Error al inicializar Gestión de Rutas:', err);
+                    const app = document.getElementById('app');
+                    if (app) {
+                        app.innerHTML = `<div style="padding:2rem;text-align:center;">Error al cargar la aplicación. Recarga la página.</div>`;
+                    }
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
